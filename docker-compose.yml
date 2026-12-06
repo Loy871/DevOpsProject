@@ -17,6 +17,19 @@ services:
 
     networks:
       - proxy
+  
+  static-web:
+    build:
+      context: ./static
+    container_name: static-web
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.static.rule=Host(`loeyb.tail3add92.ts.net`)"
+      - "traefik.http.routers.static.entrypoints=web"
+      - "traefik.http.services.static.loadbalancer.server.port=80"
 
 networks:
   proxy:
