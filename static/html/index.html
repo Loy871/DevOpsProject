@@ -1,11 +1,142 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-    <meta charset="UTF-8">
-    <title>DevOps Project</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Self-hosted Space</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 55px 7%;
+      background: #f7f5f2;
+      color: #292a35;
+      font-family: Arial, sans-serif;
+    }
+    header { margin-bottom: 42px; }
+    .eyebrow {
+      color: #85818c;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(32px, 5vw, 52px); margin: 12px 0; }
+    header p { color: #777580; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 3px 15px #2420330b;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px #24203318;
+    }
+    .visual {
+      height: 155px;
+      display: grid;
+      place-items: center;
+      font-size: 60px;
+    }
+    .pink { background: #f2dce4; }
+    .blue { background: #dce8f3; }
+    .green { background: #dcebe1; }
+    .yellow { background: #f4edcf; }
+    .purple { background: #e8e0f2; }
+    .content { padding: 20px; }
+    .number {
+      color: #9993a0;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    h2 { font-size: 21px; margin: 10px 0; }
+    .description {
+      color: #777580;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 45px;
+    }
+    .open {
+      display: inline-block;
+      margin-top: 12px;
+      color: #6254a0;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    footer {
+      margin-top: 50px;
+      color: #9993a0;
+      font-size: 12px;
+    }
+  </style>
 </head>
 <body>
-    <h1>Mijn DevOps Project</h1>
-    <p>Welkom op mijn self-hosted server!</p>
+  <header>
+    <div class="eyebrow">PERSONAL SELF-HOSTED ENVIRONMENT</div>
+    <h1>My Digital Space.</h1>
+    <p>Welcome to my personal server. Explore my applications and services.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="/setup">
+      <div class="visual pink">🏠</div>
+      <div class="content">
+        <div class="number">01 — INFRASTRUCTURE</div>
+        <h2>My Setup</h2>
+        <div class="description">Discover how my self-hosted environment is built.</div>
+        <span class="open">Explore setup →</span>
+      </div>
+    </a>
+
+    <a class="card" href="/tasks/">
+      <div class="visual blue">✓</div>
+      <div class="content">
+        <div class="number">02 — PRODUCTIVITY</div>
+        <h2>Task Manager</h2>
+        <div class="description">Organise tasks and keep track of daily work.</div>
+        <span class="open">Open application →</span>
+      </div>
+    </a>
+
+    <a class="card" href="/monitoring/">
+      <div class="visual green">📈</div>
+      <div class="content">
+        <div class="number">03 — MONITORING</div>
+        <h2>Uptime Kuma</h2>
+        <div class="description">Monitor the availability of my services.</div>
+        <span class="open">Check status →</span>
+      </div>
+    </a>
+
+    <a class="card" href="/dashboard/">
+      <div class="visual yellow">▦</div>
+      <div class="content">
+        <div class="number">04 — DASHBOARD</div>
+        <h2>Homepage</h2>
+        <div class="description">A central overview of my self-hosted services.</div>
+        <span class="open">Open dashboard →</span>
+      </div>
+    </a>
+
+    <a class="card" href="/photos/">
+      <div class="visual purple">📷</div>
+      <div class="content">
+        <div class="number">05 — PHOTOGRAPHY</div>
+        <h2>Photo Gallery</h2>
+        <div class="description">Browse and organise my photo collection.</div>
+        <span class="open">View photos →</span>
+      </div>
+    </a>
+  </main>
+
+  <footer>Self-hosted with Docker & Traefik · Personal DevOps Project</footer>
 </body>
 </html>

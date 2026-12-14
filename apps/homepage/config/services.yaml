@@ -1,0 +1,20 @@
+- My Infrastructure:
+    - Portal:
+        href: http://loeyb.tail3add92.ts.net/
+        description: Main project portal
+        icon: mdi-home
+
+    - Task Manager:
+        href: http://loeyb.tail3add92.ts.net/tasks/
+        description: Personal task management application
+        icon: mdi-checkbox-marked-circle
+
+    - Uptime Kuma:
+        href: http://localhost:3001
+        description: Service monitoring dashboard
+        icon: uptime-kuma
+
+    - Homepage:
+        href: http://localhost:3000
+        description: Infrastructure dashboard
+        icon: homepage

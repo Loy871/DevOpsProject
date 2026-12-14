@@ -25,13 +25,12 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.static.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/setup`)"
-      - "traefik.http.routers.static.entrypoints=web"
-      - "traefik.http.routers.static.priority=20"
-      - "traefik.http.routers.static.middlewares=static-strip"
-      - "traefik.http.middlewares.static-strip.stripprefix.prefixes=/setup"
-      - "traefik.http.services.static.loadbalancer.server.port=80"
 
+      # Portal homepage
+      - "traefik.http.routers.portal.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/`)"
+      - "traefik.http.routers.portal.entrypoints=web"
+      - "traefik.http.routers.portal.priority=1"
+      - "traefik.http.services.portal.loadbalancer.server.port=80"
   task-manager-db:
     image: postgres:16-alpine
     container_name: task-manager-db
@@ -62,7 +61,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.task-manager-api.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/api`)"
       - "traefik.http.routers.task-manager-api.entrypoints=web"
-      - "traefik.http.routers.task-manager-api.priority=10"
+      - "traefik.http.routers.task-manager-api.priority=120"
       - "traefik.http.services.task-manager-api.loadbalancer.server.port=3000"
 
   task-manager-frontend:
@@ -76,10 +75,96 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.task-manager-frontend.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/`)"
+      - "traefik.http.routers.task-manager-frontend.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/tasks`)"
       - "traefik.http.routers.task-manager-frontend.entrypoints=web"
-      - "traefik.http.routers.task-manager-frontend.priority=1"
+      - "traefik.http.routers.task-manager-frontend.priority=110"
+      - "traefik.http.routers.task-manager-frontend.middlewares=task-manager-strip"
+      - "traefik.http.middlewares.task-manager-strip.stripprefix.prefixes=/tasks"
       - "traefik.http.services.task-manager-frontend.loadbalancer.server.port=80"
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:  
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime-kuma-data:/app/data
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.uptime-kuma.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.uptime-kuma.entrypoints=web"
+      - "traefik.http.routers.uptime-kuma.priority=115"
+      - "traefik.http.routers.uptime-kuma.middlewares=uptime-kuma-strip"
+      - "traefik.http.middlewares.uptime-kuma-strip.stripprefix.prefixes=/monitoring"
+      - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: loeyb.tail3add92.ts.net,localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./apps/homepage/config:/app/config
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+
+      # Homepage main page
+      - "traefik.http.routers.homepage.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/dashboard`)"
+      - "traefik.http.routers.homepage.entrypoints=web"
+      - "traefik.http.routers.homepage.priority=100"
+      - "traefik.http.routers.homepage.middlewares=homepage-strip"
+      - "traefik.http.middlewares.homepage-strip.stripprefix.prefixes=/dashboard"
+
+      # Homepage assets and API
+      - "traefik.http.routers.homepage-assets.rule=Host(`loeyb.tail3add92.ts.net`) && (PathPrefix(`/api`) || PathPrefix(`/_next`))"
+      - "traefik.http.routers.homepage-assets.entrypoints=web"
+      - "traefik.http.routers.homepage-assets.priority=90"
+
+      - "traefik.http.services.homepage.loadbalancer.server.port=3000"
+  piwigo-db: 
+    image: mariadb:11
+    container_name: piwigo-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${PIWIGO_DB_PASSWORD}
+      MYSQL_DATABASE: piwigo
+      MYSQL_USER: piwigo
+      MYSQL_PASSWORD: ${PIWIGO_DB_PASSWORD}
+    volumes:
+      - piwigo-db-data:/var/lib/mysql
+    networks:
+      - proxy
+
+  piwigo:
+    image: linuxserver/piwigo:latest
+    container_name: piwigo
+    restart: unless-stopped
+    environment:
+      PUID: ${PIWIGO_UID}
+      PGID: ${PIWIGO_GID}
+      TZ: ${PIWIGO_TIMEZONE}
+    volumes:
+      - piwigo-config:/config
+      - piwigo-photos:/gallery
+    depends_on:
+      - piwigo-db
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.piwigo.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/photos`)"
+      - "traefik.http.routers.piwigo.entrypoints=web"
+      - "traefik.http.routers.piwigo.priority=105"
+      - "traefik.http.routers.piwigo.middlewares=piwigo-strip"
+      - "traefik.http.middlewares.piwigo-strip.stripprefix.prefixes=/photos"
+      - "traefik.http.services.piwigo.loadbalancer.server.port=80"
+
 
 networks:
   proxy:
@@ -88,3 +173,7 @@ networks:
 
 volumes:
   task-manager-data:
+  uptime-kuma-data:
+  piwigo-db-data:
+  piwigo-config:
+  piwigo-photos:
