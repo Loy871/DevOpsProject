@@ -1,0 +1,89 @@
+
+name: Deploy Project
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout latest code
+        uses: actions/checkout@v4
+
+      - name: Deploy Docker services
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          # Original project location on the Windows host
+          $projectRoot = Join-Path $env:USERPROFILE "Documents\AP\aaa sem 1\devops\PROJECT"
+
+          # Existing environment files (not stored in GitHub)
+          $rootEnv = Join-Path $projectRoot ".env"
+          $authEnv = Join-Path $projectRoot "auth\.env"
+
+          if (!(Test-Path $rootEnv)) {
+            throw "Root .env file not found: $rootEnv"
+          }
+
+          if (!(Test-Path $authEnv)) {
+            throw "Authentik .env file not found: $authEnv"
+          }
+
+          if (!(Test-Path "docker-compose.yml")) {
+            throw "docker-compose.yml not found in checkout."
+          }
+
+          # Check Docker connection
+          docker info
+          if ($LASTEXITCODE -ne 0) {
+            throw "Docker is not available."
+          }
+
+          # Deploy main project
+          Write-Host "Deploying main Docker Compose project..."
+
+          docker compose `
+            -p project `
+            --project-directory "$env:GITHUB_WORKSPACE" `
+            --env-file "$rootEnv" `
+            -f "$env:GITHUB_WORKSPACE\docker-compose.yml" `
+            up -d --build
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Main project deployment failed."
+          }
+
+          # Deploy Authentik
+          Write-Host "Deploying Authentik..."
+
+          docker compose `
+            -p auth `
+            --project-directory "$env:GITHUB_WORKSPACE" `
+            --env-file "$authEnv" `
+            -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
+            up -d
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Authentik deployment failed."
+          }
+
+          Write-Host "Deployment completed successfully!"
+
+      - name: Check running containers
+        shell: pwsh
+        run: |
+          docker compose -p project ps
+          docker compose -p auth -f auth/compose.yml ps
