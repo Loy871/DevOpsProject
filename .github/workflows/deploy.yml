@@ -61,7 +61,7 @@ jobs:
           docker compose `
             -p auth `
             --project-directory "$env:GITHUB_WORKSPACE" `
-            --env-file "$authEnv" `
+            --env-file "$projectRoot\auth\.env" `
             -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
             up -d
           
