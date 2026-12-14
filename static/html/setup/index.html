@@ -858,18 +858,31 @@
 
                 <h4>Stap 2 — Start Authentik</h4>
                 <p>
-                    Authentik heeft een afzonderlijk Compose-bestand
-                    en wordt apart gestart.
+                    Authentik heeft een afzonderlijk Compose-bestand en een eigen
+                    omgevingsbestand. Daarom geef ik expliciet de projectdirectory
+                    en het .env-bestand mee. De variabelen uit auth/.env worden
+                    gebruikt om de configuratie van Authentik in te vullen.
                 </p>
-                <pre><code>docker compose -f auth/compose.yml up -d</code></pre>
+                <pre><code>docker compose -p auth \
+  --project-directory ./auth \
+  --env-file ./auth/.env \
+  -f ./auth/compose.yml up -d</code></pre>
 
                 <h4>Stap 3 — Controleer de containers</h4>
-                <pre><code>docker compose ps
-docker compose -f auth/compose.yml ps</code></pre>
+                <pre><code>docker compose -p project ps
+
+docker compose -p auth \
+  --project-directory ./auth \
+  --env-file ./auth/.env \
+  -f ./auth/compose.yml ps</code></pre>
 
                 <h4>Stap 4 — Controleer de configuratie</h4>
                 <pre><code>docker compose config -q
-docker compose -f auth/compose.yml config -q</code></pre>
+
+docker compose -p auth \
+  --project-directory ./auth \
+  --env-file ./auth/.env \
+  -f ./auth/compose.yml config -q</code></pre>
 
                 <p>
                     De optie <code>-d</code> start de containers
@@ -879,11 +892,69 @@ docker compose -f auth/compose.yml config -q</code></pre>
             </div>
         </article>
 
+        <!-- CI/CD AND SELF-HOSTED RUNNER -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">06 — CI/CD en automatisering</div>
+                <h3>GitHub Actions en self-hosted runner</h3>
+
+                <h4>Doel</h4>
+                <p>
+                    GitHub Actions automatiseert terugkerende taken binnen het
+                    project. Ik gebruik workflows voor deployment en dagelijkse
+                    back-ups. Hierdoor kunnen wijzigingen en onderhoudstaken
+                    vanuit de GitHub-repository worden uitgevoerd.
+                </p>
+
+                <h4>Self-hosted Windows-runner</h4>
+                <p>
+                    De runner is geïnstalleerd op mijn Windows-host en gekoppeld
+                    aan de GitHub-repository. De workflows gebruiken de labels
+                    <code>self-hosted</code>, <code>Windows</code> en
+                    <code>X64</code>. De runner voert de workflowstappen lokaal
+                    uit en kan daardoor de aanwezige Docker-installatie en
+                    lokale projectbestanden gebruiken.
+                </p>
+
+                <h4>Runner starten</h4>
+                <p>
+                    De runner wordt handmatig gestart via PowerShell. De terminal
+                    moet actief blijven zodat de runner verbonden blijft met
+                    GitHub en jobs kan ontvangen.
+                </p>
+                <pre><code>cd C:\Users\&lt;user&gt;\actions-runner
+.\run.cmd</code></pre>
+
+                <h4>Automatische deployment</h4>
+                <p>
+                    De deploymentworkflow wordt gestart wanneer wijzigingen
+                    naar de <code>main</code>-branch worden gepusht. De workflow
+                    haalt de repository op, bouwt de images van de eigen
+                    Task Manager-frontend, Task Manager-backend en statische
+                    website en voert Docker Compose uit om de hoofdservices
+                    bij te werken. Authentik wordt via het aparte bestand
+                    <code>auth/compose.yml</code> beheerd.
+                </p>
+                <p>
+                    De workflow controleert de exitcode van de opdrachten.
+                    Bij een fout wordt de job als mislukt gemarkeerd. De
+                    containerstatus kan daarna met Docker Compose worden
+                    gecontroleerd.
+                </p>
+                <p class="notice">
+                    De deployment van de hoofdservices is uitgevoerd.
+                    De afzonderlijke Authentik-deployment en de bijbehorende
+                    controle moeten nog succesvol bevestigd worden.
+                </p>
+            </div>
+        </article>
+
         <!-- PERSISTENCE AND BACKUP -->
 
         <article class="card wide-card">
             <div class="card-body">
-                <div class="card-number">06 — Data en back-ups</div>
+                <div class="card-number">07 — Data en back-ups</div>
                 <h3>Persistentie en gegevensbescherming</h3>
 
                 <h4>Persistent storage</h4>
@@ -895,23 +966,74 @@ docker compose -f auth/compose.yml config -q</code></pre>
                     Piwigo-foto's en applicatieconfiguraties.
                 </p>
 
-                <h4>Back-upstrategie</h4>
+                <h4>Automatische back-upstrategie</h4>
                 <p>
-                    Belangrijke gegevens die in een back-up moeten
-                    worden opgenomen zijn database-exporten,
-                    Docker-volumes, configuratiebestanden en
-                    geüploade foto's.
+                    Een Bash-script voert de back-up uit. GitHub Actions start
+                    dit script dagelijks via een geplande workflow om 19:00 UTC.
+                    De workflow draait op mijn self-hosted Windows-runner en
+                    gebruikt de bestaande Docker-installatie op de host.
                 </p>
 
-                <p class="notice">
-                    Opgelet: een persistent Docker-volume is op
-                    zichzelf geen back-up. De back-upprocedure moet
-                    ook kopieën buiten de actieve host bewaren en
-                    regelmatig getest worden via een herstelprocedure.
+                <h4>Wat wordt geback-upt?</h4>
+                <ul>
+                    <li>Task Manager: PostgreSQL-database-export.</li>
+                    <li>Piwigo: MariaDB-database-export.</li>
+                    <li>Authentik: PostgreSQL-database-export.</li>
+                    <li>Piwigo-configuratie en fotobestanden via Docker-volumes.</li>
+                    <li>Beszel-gegevens via een Docker-volume.</li>
+                    <li>De root- en Authentik-omgevingsbestanden voor herstel.</li>
+                </ul>
+
+                <h4>Opslagstructuur</h4>
+                <p>
+                    Elke uitvoering maakt een aparte map met een datum- en
+                    tijdstempel onder <code>backups/</code>. Daarin worden de
+                    SQL-dumps, volume-archieven en omgevingsbestanden bewaard.
+                    Zo kunnen verschillende back-upmomenten van elkaar
+                    onderscheiden worden.
                 </p>
-                <span class="status">
-                    De volledige automatische back-upimplementatie moet nog worden afgewerkt.
-                </span>
+                <pre><code>backups/YYYY-MM-DD_HH-MM-SS/
+├── task-manager.sql
+├── piwigo.sql
+├── authentik.sql
+├── piwigo-config.tar.gz
+├── piwigo-photos.tar.gz
+├── beszel-data.tar.gz
+└── secrets/
+    ├── root.env
+    └── auth.env</code></pre>
+
+                <h4>Opslag en beveiliging</h4>
+                <p>
+                    De huidige back-ups worden lokaal op de Windows-host
+                    opgeslagen. Omdat de map ook omgevingsbestanden bevat,
+                    kunnen er wachtwoorden en geheime sleutels in voorkomen.
+                    De back-upmap moet daarom afgeschermd blijven en mag niet
+                    publiek gedeeld of naar de Git-repository gepusht worden.
+                </p>
+                <p class="notice">
+                    De automatische back-upworkflow is uitgevoerd en werkt.
+                    De back-ups bevinden zich momenteel op dezelfde host.
+                    Een afzonderlijke externe kopie, versleuteling en een
+                    periodieke hersteltest zijn nog aanbevolen verbeteringen.
+                </p>
+
+                <h4>Herstelprocedure</h4>
+                <p>
+                    Bij gegevensverlies selecteer ik eerst een back-upmap en
+                    controleer ik of de benodigde bestanden aanwezig zijn.
+                    Daarna start ik de betrokken databasecontainers, importeer
+                    ik de bijbehorende SQL-dump en herstel ik indien nodig de
+                    gearchiveerde Docker-volumes. Na het herstel start ik de
+                    applicaties opnieuw en controleer ik de werking en de
+                    aanwezigheid van de gegevens.
+                </p>
+                <p class="notice">
+                    Deze herstelstappen beschrijven de herstelwerkwijze.
+                    Een volledige restore-test is nog nodig om te bevestigen
+                    dat alle gegevens daadwerkelijk succesvol kunnen worden
+                    teruggezet.
+                </p>
             </div>
         </article>
 
@@ -919,7 +1041,7 @@ docker compose -f auth/compose.yml config -q</code></pre>
 
         <article class="card wide-card">
             <div class="card-body">
-                <div class="card-number">07 — Onderhoud</div>
+                <div class="card-number">08 — Onderhoud</div>
                 <h3>Versiebeheer en beveiliging</h3>
 
                 <h4>Git</h4>
@@ -942,7 +1064,29 @@ docker compose -f auth/compose.yml config -q</code></pre>
                     De databases zijn niet rechtstreeks publiek
                     bereikbaar. Publieke toegang verloopt via
                     Tailscale Funnel, Traefik en de ingestelde
-                    authenticatiecontrole.
+                    authenticatiecontrole. Gevoelige waarden worden
+                    in lokale omgevingsbestanden bewaard en niet
+                    rechtstreeks in de repository opgenomen.
+                </p>
+
+                <h4>Containerstatus en logs</h4>
+                <p>
+                    Met Docker Compose controleer ik welke services actief
+                    zijn. Wanneer een applicatie niet correct werkt, gebruik
+                    ik de containerlogs om opstartproblemen en runtimefouten
+                    te onderzoeken.
+                </p>
+                <pre><code>docker compose -p project ps
+
+docker compose -p project logs -f task-manager-backend</code></pre>
+
+                <h4>Monitoring en updates</h4>
+                <p>
+                    Beszel geeft inzicht in het CPU- en geheugengebruik en
+                    de status van de host. Daarnaast controleer ik regelmatig
+                    of gebruikte Docker-images en applicaties updates nodig
+                    hebben. Na een update controleer ik of de containers
+                    opnieuw correct starten en of de publieke routes werken.
                 </p>
             </div>
         </article>
