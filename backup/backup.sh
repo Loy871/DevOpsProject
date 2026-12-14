@@ -1,6 +1,8 @@
+
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Use configured project path or detect it automatically
 ROOT="${PROJECT_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
 
@@ -13,13 +15,13 @@ echo "Starting backup: $TIMESTAMP"
 
 # Task Manager PostgreSQL
 echo "Backing up Task Manager database..."
-docker compose exec -T task-manager-db sh -c \
+docker compose -p project exec -T task-manager-db sh -c \
   'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
   > "$BACKUP_DIR/task-manager.sql"
 
 # Piwigo MariaDB
 echo "Backing up Piwigo database..."
-docker compose exec -T piwigo-db sh -c '
+docker compose -p project exec -T piwigo-db sh -c '
   export MYSQL_PWD="${MYSQL_PASSWORD:-${MARIADB_PASSWORD:-}}"
   DUMP=$(command -v mariadb-dump || command -v mysqldump)
   "$DUMP" --single-transaction -u"$MYSQL_USER" "$MYSQL_DATABASE"
@@ -27,7 +29,7 @@ docker compose exec -T piwigo-db sh -c '
 
 # Authentik PostgreSQL
 echo "Backing up Authentik database..."
-docker compose -f auth/compose.yml exec -T postgresql sh -c \
+docker compose -p auth -f auth/compose.yml exec -T postgresql sh -c \
   'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
   > "$BACKUP_DIR/authentik.sql"
 
@@ -37,6 +39,7 @@ archive_volume() {
   local filename="$2"
 
   echo "Archiving $volume..."
+
   MSYS_NO_PATHCONV=1 docker run --rm \
     -v "$volume:/data:ro" \
     alpine:3.20 \
@@ -48,11 +51,10 @@ archive_volume project_piwigo-config piwigo-config.tar.gz
 archive_volume project_piwigo-photos piwigo-photos.tar.gz
 archive_volume project_beszel-data beszel-data.tar.gz
 
-# Preserve environment files needed for recovery
+# Preserve environment files for recovery
 mkdir -p "$BACKUP_DIR/secrets"
 cp .env "$BACKUP_DIR/secrets/root.env"
 cp auth/.env "$BACKUP_DIR/secrets/auth.env"
-chmod 600 "$BACKUP_DIR/secrets/"*.env 2>/dev/null || true
 
 echo "Backup completed successfully!"
 echo "Location: $BACKUP_DIR"
