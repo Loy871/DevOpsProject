@@ -6,6 +6,9 @@ on:
     - cron: "0 19 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: [self-hosted, Windows, X64]
@@ -17,4 +20,19 @@ jobs:
       - name: Run backup script
         shell: pwsh
         run: |
-          & "C:\Program Files\Git\bin\bash.exe" ./backup/backup.sh
+          $bash = "C:\Program Files\Git\bin\bash.exe"
+          $script = Join-Path $env:GITHUB_WORKSPACE "backup/backup.sh"
+
+          if (!(Test-Path $bash)) {
+            throw "Git Bash not found."
+          }
+
+          if (!(Test-Path $script)) {
+            throw "Backup script not found."
+          }
+
+          & $bash -c "cd '$($env:GITHUB_WORKSPACE -replace '\\','/')' && bash backup/backup.sh"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Backup script failed."
+          }
