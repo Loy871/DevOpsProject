@@ -4,15 +4,91 @@ server:
   proxied: true
   base-url: /dashboard
 
+branding:
+  app-name: My Digital Space
+  logo-text: M
+  app-background-color: "#f7f6f2"
+
+theme:
+  light: true
+  background-color: 40 25 96
+  primary-color: 265 18 55
+  positive-color: 145 28 42
+  negative-color: 5 55 55
+  contrast-multiplier: 1.1
+
 pages:
   - name: Home
+    width: wide
     columns:
-      - size: full
+
+      # LINKERKOLOM: diensten en snelkoppelingen
+      - size: small
         widgets:
           - type: clock
+            title: Vandaag
             hour-format: 24h
+
+          - type: calendar
+            title: Kalender
+            first-day-of-week: monday
+
+          - type: bookmarks
+            title: Mijn applicaties
+            groups:
+              - title: Mijn omgeving
+                links:
+                  - title: Portal
+                    url: https://loeyb.tail3add92.ts.net/
+                  - title: Task Manager
+                    url: https://loeyb.tail3add92.ts.net/tasks/
+                  - title: Photo Gallery
+                    url: https://loeyb.tail3add92.ts.net/photos/
+                  - title: Monitoring
+                    url: https://loeyb.tail3add92.ts.net/monitoring/
+                  - title: Setup documentatie
+                    url: https://loeyb.tail3add92.ts.net/setup/
+
+              - title: Externe links
+                links:
+                  - title: GitHub
+                    url: https://github.com/
+                  - title: YouTube
+                    url: https://www.youtube.com/
+                  - title: Gmail
+                    url: https://mail.google.com/
+
+      # MIDDENKOLOM: weer en nieuws
+      - size: full
+        widgets:
+          - type: weather
+            title: Weer in Antwerpen
+            location: Antwerp, Belgium
+            units: metric
+            hour-format: 24h
+
+          - type: rss
+            title: Technologie & nieuws
+            style: detailed-list
+            limit: 8
+            collapse-after: 5
+            feeds:
+              - url: https://www.theverge.com/rss/index.xml
+                title: The Verge
+              - url: https://hnrss.org/frontpage
+                title: Hacker News
+
+          - type: hacker-news
+            title: Trending op Hacker News
+            limit: 8
+            collapse-after: 5
+            sort-by: top
+
+      # RECHTERKOLOM: status van mijn server
+      - size: small
+        widgets:
           - type: monitor
-            title: My Services
+            title: Mijn services
             cache: 1m
             sites:
               - title: Portal
@@ -21,5 +97,16 @@ pages:
                 url: https://loeyb.tail3add92.ts.net/tasks/
               - title: Piwigo
                 url: https://loeyb.tail3add92.ts.net/photos/
+              - title: Glance
+                url: https://loeyb.tail3add92.ts.net/dashboard/
               - title: Beszel
                 url: https://loeyb.tail3add92.ts.net/monitoring/
+
+          - type: releases
+            title: Software-updates
+            repositories:
+              - glanceapp/glance
+              - traefik/traefik
+              - goauthentik/authentik
+            limit: 5
+            collapse-after: 3

@@ -22,3 +22,6 @@ backups/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local copied configuration files
+config.inc.php

@@ -1,9 +1,0 @@
-title: My DevOps Infrastructure
-theme: dark
-color: slate
-base: http://loeyb.tail3add92.ts.net/dashboard
-
-layout:
-  My Infrastructure:
-    style: row
-    columns: 4
