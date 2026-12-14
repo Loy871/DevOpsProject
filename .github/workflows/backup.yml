@@ -18,10 +18,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run backup script
-        shell: pwsh
+        shell: powershell
         run: |
           $bash = "C:\Program Files\Git\bin\bash.exe"
-          $script = Join-Path $env:GITHUB_WORKSPACE "backup/backup.sh"
+          $workspace = $env:GITHUB_WORKSPACE
+          $script = Join-Path $workspace "backup/backup.sh"
 
           if (!(Test-Path $bash)) {
             throw "Git Bash not found."
@@ -31,7 +32,8 @@ jobs:
             throw "Backup script not found."
           }
 
-          & $bash -c "cd '$($env:GITHUB_WORKSPACE -replace '\\','/')' && bash backup/backup.sh"
+          $bashPath = $workspace -replace '\\','/'
+          & $bash -c "cd '$bashPath' && bash backup/backup.sh"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Backup script failed."
