@@ -75,6 +75,15 @@ jobs:
       - name: Check running containers
         shell: powershell
         run: |
+          $projectRoot = Join-Path $env:USERPROFILE "Documents\AP\aaa sem 1\devops\PROJECT"
+          $authEnv = Join-Path $projectRoot "auth\.env"
+
           docker compose -p project ps
-          docker compose -p auth -f auth/compose.yml ps
+
+          docker compose `
+            -p auth `
+            --project-directory "$projectRoot\auth" `
+            --env-file "$authEnv" `
+            -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
+            ps
 
