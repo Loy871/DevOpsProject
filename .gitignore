@@ -16,7 +16,7 @@ build/
 # Logs
 *.log
 
-# Backup files
+# Backup files and secrets
 backups/
 
 # Operating system
