@@ -19,21 +19,16 @@ jobs:
 
       - name: Run backup script
         shell: powershell
+        env:
+          PROJECT_ROOT: ${{ vars.PROJECT_ROOT }}
         run: |
           $bash = "C:\Program Files\Git\bin\bash.exe"
-          $workspace = $env:GITHUB_WORKSPACE
-          $script = Join-Path $workspace "backup/backup.sh"
 
-          if (!(Test-Path $bash)) {
-            throw "Git Bash not found."
+          if (!$env:PROJECT_ROOT) {
+            throw "PROJECT_ROOT is not configured in GitHub Actions Variables."
           }
 
-          if (!(Test-Path $script)) {
-            throw "Backup script not found."
-          }
-
-          $bashPath = $workspace -replace '\\','/'
-          & $bash -c "cd '$bashPath' && bash backup/backup.sh"
+          & $bash -c "cd '$($env:GITHUB_WORKSPACE -replace '\\','/')' && bash backup/backup.sh"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Backup script failed."
