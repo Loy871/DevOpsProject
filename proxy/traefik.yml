@@ -9,6 +9,8 @@ entryPoints:
 
   websecure:
     address: ":443"
+  auth:
+    address: ":8081"
 
 providers:
   docker:
