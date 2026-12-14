@@ -9,6 +9,11 @@
         description: Personal task management application
         icon: mdi-checkbox-marked-circle
 
+    - Piwigo:
+        href: https://loeyb.tail3add92.ts.net/photos/
+        description: Self-hosted photo gallery
+        icon: piwigo
+
     - Uptime Kuma:
         href: http://localhost:3001
         description: Service monitoring dashboard

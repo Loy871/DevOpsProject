@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Documentatie van mijn persoonlijke self-hosted DevOps-omgeving.">
+    <title>My Setup | DevOps Project</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f7f6f2;
+            color: #292832;
+            line-height: 1.65;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 0 5.5%;
+        }
+
+        header {
+            padding: 28px 0 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+            font-size: 13px;
+            color: #777580;
+        }
+
+        nav a:hover,
+        .back-link:hover {
+            color: #292832;
+        }
+
+        .hero {
+            padding: 65px 0 40px;
+        }
+
+        .eyebrow {
+            color: #85818a;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(36px, 5vw, 52px);
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin: 10px 0;
+        }
+
+        .hero p {
+            color: #777580;
+            font-size: 14px;
+            max-width: 680px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777580;
+        }
+
+        section {
+            margin: 48px 0;
+            scroll-margin-top: 25px;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 25px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-description {
+            color: #85818a;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px rgba(35, 32, 45, 0.035);
+        }
+
+        .card-header {
+            min-height: 105px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+        }
+
+        .pink { background: #f0dce3; }
+        .blue { background: #dce9f1; }
+        .green { background: #dcebe2; }
+        .yellow { background: #f3edcf; }
+        .purple { background: #e8e1f0; }
+        .orange { background: #f2e3d4; }
+
+        .card-body {
+            padding: 22px 23px 24px;
+        }
+
+        .card-number {
+            color: #92909a;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        h4 {
+            font-size: 12px;
+            margin: 18px 0 5px;
+            color: #514d63;
+        }
+
+        .card p,
+        .card li {
+            color: #777580;
+            font-size: 13px;
+        }
+
+        .card ul {
+            padding-left: 19px;
+            margin-top: 7px;
+        }
+
+        .card li {
+            margin-bottom: 4px;
+        }
+
+        .wide-card {
+            margin-top: 20px;
+        }
+
+        .architecture {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        pre {
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #555268;
+            white-space: pre;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+            background: #f0eff3;
+            color: #57516d;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .route-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .route-item {
+            background: #f7f6f2;
+            border-radius: 7px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        .route-item span:last-child {
+            color: #77718d;
+            font-family: Consolas, monospace;
+        }
+
+        .steps {
+            display: grid;
+            gap: 15px;
+        }
+
+        .step {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px 22px;
+        }
+
+        .step h3 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .step p {
+            color: #777580;
+            font-size: 13px;
+        }
+
+        .notice {
+            background: #f0edf5;
+            border-left: 3px solid #a69abf;
+            padding: 15px 18px;
+            margin-top: 18px;
+            border-radius: 5px;
+            color: #666174;
+            font-size: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 8px;
+            color: #777580;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        footer {
+            border-top: 1px solid #e8e5df;
+            margin-top: 65px;
+            padding: 25px 0 35px;
+            color: #99959d;
+            font-size: 11px;
+        }
+
+        @media (max-width: 750px) {
+            .container {
+                padding: 0 22px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .service-grid,
+            .route-list {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <header>
+        <div class="topbar">
+            <a href="/" class="brand">MY DIGITAL SPACE.</a>
+
+            <nav>
+                <a href="/">Home</a>
+                <a href="#diensten">Diensten</a>
+                <a href="#architectuur">Architectuur</a>
+                <a href="#deployment">Deployment</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- INTRODUCTION -->
+
+    <div class="hero">
+        <div class="eyebrow">Persoonlijke self-hosted omgeving</div>
+
+        <h1>My Setup.</h1>
+
+        <p>
+            Welkom bij de technische documentatie van mijn persoonlijke
+            server. Op deze pagina licht ik de gebruikte diensten,
+            de infrastructuur en de deployment van mijn DevOps-project toe.
+        </p>
+
+        <a href="/" class="back-link">← Terug naar het overzicht</a>
+    </div>
+
+    <!-- DIENSTEN -->
+
+    <section id="diensten">
+        <div class="section-title">
+            <h2>01 — Diensten</h2>
+            <p class="section-description">
+                Een overzicht van de applicaties en technologieën binnen mijn omgeving.
+            </p>
+        </div>
+
+        <div class="service-grid">
+
+            <!-- STATIC WEBSITE -->
+
+            <article class="card">
+                <div class="card-header pink">🏠</div>
+                <div class="card-body">
+                    <div class="card-number">01 — Webserver</div>
+                    <h3>Static Web — Nginx</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Nginx host een statische website die dient als
+                        centraal startpunt voor mijn self-hosted omgeving.
+                        De website bevat links naar de verschillende
+                        applicaties en deze documentatie.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik wilde één overzichtelijke plaats waar gebruikers
+                        alle beschikbare diensten kunnen terugvinden.
+                        Nginx is lichtgewicht en geschikt voor het serveren
+                        van statische HTML-, CSS- en JavaScript-bestanden.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>
+                        De website draait in een aparte Nginx-container.
+                        De bronbestanden bevinden zich in
+                        <code>static/html/</code> en worden via de Dockerfile
+                        in de image opgenomen. Traefik routeert het verkeer
+                        naar deze container.
+                    </p>
+                </div>
+            </article>
+
+            <!-- TRAEFIK -->
+
+            <article class="card">
+                <div class="card-header blue">↗</div>
+                <div class="card-body">
+                    <div class="card-number">02 — Reverse proxy</div>
+                    <h3>Traefik</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Traefik is de reverse proxy van mijn infrastructuur.
+                        Hij ontvangt inkomend verkeer en stuurt aanvragen
+                        door naar de juiste applicatie.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik koos voor Traefik vanwege de integratie met Docker.
+                        Via Docker-labels kunnen routers en services
+                        automatisch worden ingesteld wanneer containers
+                        worden gestart.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>
+                        Traefik draait in een eigen container en gebruikt
+                        de Docker-provider om andere containers te ontdekken.
+                        De configuratie staat in <code>proxy/traefik.yml</code>.
+                        De applicaties zijn verbonden via het Docker-netwerk
+                        <code>proxy</code>.
+                    </p>
+                </div>
+            </article>
+
+            <!-- AUTHENTIK -->
+
+            <article class="card">
+                <div class="card-header purple">🔐</div>
+                <div class="card-body">
+                    <div class="card-number">03 — Authenticatie</div>
+                    <h3>Authentik</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Authentik is een centraal platform voor
+                        identiteits- en toegangsbeheer. Het verzorgt
+                        de authenticatie voor de beschermde applicaties.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik wilde vermijden dat elke applicatie een
+                        afzonderlijk inlogsysteem nodig heeft. Met Authentik
+                        kan ik de toegang centraal beheren en gebruikers
+                        dezelfde sessie laten gebruiken voor verschillende
+                        diensten.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>Authentik bestaat uit drie containers:</p>
+                    <ul>
+                        <li>Server: verwerkt authenticatie en de webinterface.</li>
+                        <li>Worker: voert achtergrondtaken uit.</li>
+                        <li>PostgreSQL: bewaart de configuratie en gegevens.</li>
+                    </ul>
+                    <p>
+                        Traefik gebruikt ForwardAuth om bij beschermde
+                        aanvragen eerst de authenticatie bij Authentik
+                        te controleren. De configuratie staat in
+                        <code>auth/compose.yml</code>.
+                    </p>
+                </div>
+            </article>
+
+            <!-- TASK MANAGER -->
+
+            <article class="card">
+                <div class="card-header green">✓</div>
+                <div class="card-body">
+                    <div class="card-number">04 — Eigen applicatie</div>
+                    <h3>Task Manager</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Task Manager is mijn eigen ontwikkelde webapplicatie
+                        waarmee gebruikers hun taken kunnen beheren.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik wilde naast bestaande Docker-applicaties ook
+                        een eigen applicatie integreren. Zo toon ik dat
+                        zelfontwikkelde software eveneens in een
+                        self-hosted omgeving kan worden gedeployed.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>De applicatie bestaat uit drie containers:</p>
+                    <ul>
+                        <li>Frontend: React, geserveerd via Nginx.</li>
+                        <li>Backend: Node.js API.</li>
+                        <li>Database: PostgreSQL 16.</li>
+                    </ul>
+                    <p>
+                        De frontend communiceert met de backend via
+                        <code>/api/tasks</code>. De backend bewaart
+                        de gegevens in PostgreSQL. De database is
+                        niet rechtstreeks publiek bereikbaar.
+                    </p>
+                </div>
+            </article>
+
+            <!-- GLANCE -->
+
+            <article class="card">
+                <div class="card-header yellow">▦</div>
+                <div class="card-body">
+                    <div class="card-number">05 — Dashboard</div>
+                    <h3>Glance</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Glance is een persoonlijk dashboard dat informatie
+                        en links van verschillende diensten samenbrengt
+                        in één overzicht.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik wilde een centraal dashboard waar ik snel
+                        naar mijn gehoste applicaties kan navigeren.
+                        Glance biedt deze functionaliteit zonder dat
+                        ik zelf een volledig dashboard moet ontwikkelen.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>
+                        Glance draait in een aparte Docker-container.
+                        De configuratie staat in
+                        <code>apps/glance/config/</code>.
+                        Traefik maakt de applicatie bereikbaar via
+                        <code>/dashboard/</code>.
+                    </p>
+                </div>
+            </article>
+
+            <!-- BESZEL -->
+
+            <article class="card">
+                <div class="card-header orange">📈</div>
+                <div class="card-body">
+                    <div class="card-number">06 — Monitoring</div>
+                    <h3>Beszel</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Beszel is een monitoringplatform waarmee ik
+                        systeembronnen en Docker-containers kan opvolgen.
+                        Het toont onder andere CPU- en geheugengebruik.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Omdat mijn infrastructuur uit meerdere containers
+                        bestaat, wilde ik hun gebruik en de algemene
+                        status van de host kunnen controleren.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>Beszel bestaat uit twee containers:</p>
+                    <ul>
+                        <li>Hub: de centrale monitoringinterface.</li>
+                        <li>Agent: verzamelt gegevens van de host.</li>
+                    </ul>
+                    <p>
+                        De agent communiceert met de Hub. De webinterface
+                        is bereikbaar via <code>/monitoring/</code>.
+                        De gegevens van de Hub worden persistent opgeslagen.
+                    </p>
+                </div>
+            </article>
+
+            <!-- PIWIGO -->
+
+            <article class="card">
+                <div class="card-header purple">📷</div>
+                <div class="card-body">
+                    <div class="card-number">07 — Fotogalerij</div>
+                    <h3>Piwigo</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        Piwigo is een open-source fotogalerij waarmee
+                        foto's via een webinterface kunnen worden
+                        beheerd en georganiseerd in albums.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik koos voor Piwigo als praktisch voorbeeld
+                        van een bestaande applicatie die bestanden
+                        en databasegegevens moet bewaren.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>Piwigo gebruikt twee containers:</p>
+                    <ul>
+                        <li>Piwigo: de webapplicatie.</li>
+                        <li>MariaDB: de relationele database.</li>
+                    </ul>
+                    <p>
+                        Docker-volumes bewaren de foto's, configuratie
+                        en databasegegevens. Traefik routeert de
+                        applicatie via <code>/photos/</code>.
+                    </p>
+                </div>
+            </article>
+
+            <!-- DATABASES -->
+
+            <article class="card">
+                <div class="card-header blue">▤</div>
+                <div class="card-body">
+                    <div class="card-number">08 — Gegevensopslag</div>
+                    <h3>PostgreSQL &amp; MariaDB</h3>
+
+                    <h4>Algemeen doel</h4>
+                    <p>
+                        PostgreSQL en MariaDB zijn relationele
+                        databasesystemen die gegevens van de
+                        verschillende applicaties opslaan.
+                    </p>
+
+                    <h4>Motivatie</h4>
+                    <p>
+                        Ik gebruik databases om applicatiegegevens
+                        gestructureerd en persistent te bewaren.
+                        PostgreSQL wordt gebruikt door Task Manager
+                        en Authentik. Piwigo gebruikt MariaDB.
+                    </p>
+
+                    <h4>Technische opmerkingen</h4>
+                    <p>
+                        Elke database draait in een afzonderlijke
+                        container en gebruikt een persistent volume.
+                        De databases zijn uitsluitend intern bereikbaar
+                        via Docker-netwerken en worden niet rechtstreeks
+                        via Traefik publiek aangeboden.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ARCHITECTUUR -->
+
+    <section id="architectuur">
+        <div class="section-title">
+            <h2>02 — Architectuur</h2>
+            <p class="section-description">
+                Hoe de verschillende onderdelen met elkaar communiceren.
+            </p>
+        </div>
+
+        <div class="architecture">
+<pre>
+                         INTERNET
+                             |
+                             v
+                    TAILSCALE FUNNEL
+                         HTTPS
+                             |
+                             v
+                       TRAEFIK
+                    Reverse Proxy
+                             |
+                             v
+                   AUTHENTIK FORWARDAUTH
+                             |
+              +--------------+--------------+
+              |              |              |
+              v              v              v
+           PORTAL       TASK MANAGER       GLANCE
+                             |
+                       +-----+-----+
+                       |           |
+                       v           v
+                    FRONTEND    BACKEND
+                                    |
+                                    v
+                                POSTGRESQL
+
+              +--------------+--------------+
+              |                             |
+              v                             v
+            PIWIGO                        BESZEL
+              |                             |
+              v                             v
+           MARIADB                    BESZEL AGENT
+</pre>
+        </div>
+
+        <p class="notice">
+            De databases zijn interne onderdelen van de infrastructuur.
+            Ze worden niet rechtstreeks aan het publieke internet
+            blootgesteld. Publieke aanvragen lopen via Tailscale Funnel
+            en Traefik.
+        </p>
+    </section>
+
+    <!-- DEPLOYMENT -->
+
+    <section id="deployment">
+        <div class="section-title">
+            <h2>03 — Deployment</h2>
+            <p class="section-description">
+                De hostomgeving, containerconfiguratie en externe bereikbaarheid.
+            </p>
+        </div>
+
+        <div class="service-grid">
+
+            <article class="card">
+                <div class="card-header green">💻</div>
+                <div class="card-body">
+                    <div class="card-number">01 — Hostomgeving</div>
+                    <h3>Windows, WSL2 &amp; Docker</h3>
+
+                    <h4>Configuratie</h4>
+                    <p>
+                        De infrastructuur draait op een Windows-host
+                        met Docker Desktop en WSL2. Ubuntu wordt gebruikt
+                        als Linux-omgeving voor de Docker-workflow.
+                    </p>
+
+                    <h4>Containerbeheer</h4>
+                    <p>
+                        Docker beheert de containers, netwerken en volumes.
+                        Docker Compose wordt gebruikt om de diensten
+                        samen te definiëren en te starten.
+                    </p>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header pink">📁</div>
+                <div class="card-body">
+                    <div class="card-number">02 — Projectstructuur</div>
+                    <h3>Organisatie</h3>
+
+                    <h4>Configuratiebestanden</h4>
+                    <p>
+                        De projectbestanden zijn opgesplitst in
+                        afzonderlijke mappen voor applicaties,
+                        authenticatie, proxyconfiguratie, statische
+                        bestanden en back-upgerelateerde bestanden.
+                    </p>
+
+                    <h4>Versiebeheer</h4>
+                    <p>
+                        Git wordt gebruikt om wijzigingen aan de
+                        configuratie en broncode bij te houden.
+                        Gevoelige omgevingsvariabelen worden
+                        niet in de repository opgenomen.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- PUBLIC ACCESS -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">03 — Externe bereikbaarheid</div>
+                <h3>Tailscale Funnel &amp; Traefik</h3>
+
+                <h4>Algemeen doel</h4>
+                <p>
+                    Tailscale Funnel maakt mijn self-hosted omgeving
+                    extern bereikbaar via HTTPS. Het inkomende verkeer
+                    wordt doorgestuurd naar de lokale Traefik reverse proxy.
+                </p>
+
+                <h4>Publiek adres</h4>
+                <p>
+                    <a href="https://loeyb.tail3add92.ts.net/">
+                        https://loeyb.tail3add92.ts.net/
+                    </a>
+                </p>
+
+                <h4>Routing</h4>
+                <p>
+                    Traefik gebruikt URL-paden om aanvragen naar
+                    de juiste applicatie te sturen. Hierdoor kunnen
+                    meerdere diensten via één hostname worden aangeboden.
+                </p>
+
+                <div class="route-list">
+                    <div class="route-item">
+                        <strong>Portal</strong>
+                        <span>/</span>
+                    </div>
+                    <div class="route-item">
+                        <strong>Task Manager</strong>
+                        <span>/tasks/</span>
+                    </div>
+                    <div class="route-item">
+                        <strong>Task Manager API</strong>
+                        <span>/api/</span>
+                    </div>
+                    <div class="route-item">
+                        <strong>Glance</strong>
+                        <span>/dashboard/</span>
+                    </div>
+                    <div class="route-item">
+                        <strong>Beszel</strong>
+                        <span>/monitoring/</span>
+                    </div>
+                    <div class="route-item">
+                        <strong>Piwigo</strong>
+                        <span>/photos/</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- AUTHENTICATION -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">04 — Toegangsbeheer</div>
+                <h3>Authenticatie via Authentik</h3>
+
+                <h4>Werking</h4>
+                <p>
+                    Wanneer een gebruiker een beschermde applicatie
+                    opent, controleert Traefik via ForwardAuth of
+                    de gebruiker geauthenticeerd is.
+                </p>
+
+                <ul>
+                    <li>Een niet-geauthenticeerde gebruiker wordt naar Authentik doorgestuurd.</li>
+                    <li>De gebruiker meldt zich aan via de loginpagina.</li>
+                    <li>Na een succesvolle authenticatie wordt de aanvraag toegelaten.</li>
+                    <li>Dezelfde sessie kan voor andere beschermde diensten worden gebruikt.</li>
+                </ul>
+            </div>
+        </article>
+
+        <!-- STARTUP -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">05 — Opstarten</div>
+                <h3>Deployment met Docker Compose</h3>
+
+                <h4>Stap 1 — Start de hoofdservices</h4>
+                <p>
+                    Vanuit de hoofdmap van het project start ik de
+                    containers die in het centrale Compose-bestand
+                    gedefinieerd zijn.
+                </p>
+                <pre><code>docker compose up -d</code></pre>
+
+                <h4>Stap 2 — Start Authentik</h4>
+                <p>
+                    Authentik heeft een afzonderlijk Compose-bestand
+                    en wordt apart gestart.
+                </p>
+                <pre><code>docker compose -f auth/compose.yml up -d</code></pre>
+
+                <h4>Stap 3 — Controleer de containers</h4>
+                <pre><code>docker compose ps
+docker compose -f auth/compose.yml ps</code></pre>
+
+                <h4>Stap 4 — Controleer de configuratie</h4>
+                <pre><code>docker compose config -q
+docker compose -f auth/compose.yml config -q</code></pre>
+
+                <p>
+                    De optie <code>-d</code> start de containers
+                    op de achtergrond. Met <code>docker compose ps</code>
+                    kan ik controleren welke containers actief zijn.
+                </p>
+            </div>
+        </article>
+
+        <!-- PERSISTENCE AND BACKUP -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">06 — Data en back-ups</div>
+                <h3>Persistentie en gegevensbescherming</h3>
+
+                <h4>Persistent storage</h4>
+                <p>
+                    Docker-volumes worden gebruikt om belangrijke
+                    gegevens te bewaren wanneer containers worden
+                    gestopt, verwijderd of opnieuw aangemaakt.
+                    Dit geldt onder andere voor databasegegevens,
+                    Piwigo-foto's en applicatieconfiguraties.
+                </p>
+
+                <h4>Back-upstrategie</h4>
+                <p>
+                    Belangrijke gegevens die in een back-up moeten
+                    worden opgenomen zijn database-exporten,
+                    Docker-volumes, configuratiebestanden en
+                    geüploade foto's.
+                </p>
+
+                <p class="notice">
+                    Opgelet: een persistent Docker-volume is op
+                    zichzelf geen back-up. De back-upprocedure moet
+                    ook kopieën buiten de actieve host bewaren en
+                    regelmatig getest worden via een herstelprocedure.
+                </p>
+                <span class="status">
+                    De volledige automatische back-upimplementatie moet nog worden afgewerkt.
+                </span>
+            </div>
+        </article>
+
+        <!-- MAINTENANCE -->
+
+        <article class="card wide-card">
+            <div class="card-body">
+                <div class="card-number">07 — Onderhoud</div>
+                <h3>Versiebeheer en beveiliging</h3>
+
+                <h4>Git</h4>
+                <p>
+                    Git houdt de wijzigingen aan de configuratie
+                    en broncode bij. Hierdoor kan ik eerdere
+                    versies raadplegen en aanpassingen opvolgen.
+                </p>
+
+                <h4>Gevoelige gegevens</h4>
+                <p>
+                    Wachtwoorden, tokens en andere gevoelige waarden
+                    worden via omgevingsbestanden beheerd. Deze
+                    bestanden worden uitgesloten van versiebeheer
+                    met behulp van <code>.gitignore</code>.
+                </p>
+
+                <h4>Netwerkbeveiliging</h4>
+                <p>
+                    De databases zijn niet rechtstreeks publiek
+                    bereikbaar. Publieke toegang verloopt via
+                    Tailscale Funnel, Traefik en de ingestelde
+                    authenticatiecontrole.
+                </p>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>My Digital Space. · Persoonlijk DevOps-project</p>
+        <p>Docker · Traefik · Authentik · Tailscale</p>
+        <p style="margin-top: 10px;">
+            <a href="/">← Terug naar de startpagina</a>
+        </p>
+    </footer>
+
+</div>
+
+</body>
+</html>

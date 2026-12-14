@@ -44,6 +44,11 @@ services:
       traefik.http.routers.authentik.middlewares: authentik-https
       traefik.http.middlewares.authentik-https.headers.customrequestheaders.X-Forwarded-Proto: https
       traefik.http.services.authentik.loadbalancer.server.port: "9000"
+      
+      traefik.http.routers.authentik-outpost.rule: Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/outpost.goauthentik.io/`)
+      traefik.http.routers.authentik-outpost.entrypoints: web
+      traefik.http.routers.authentik-outpost.priority: "200"
+      traefik.http.routers.authentik-outpost.service: authentik
     shm_size: 512mb
     volumes:
       - ./data:/data

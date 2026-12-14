@@ -31,6 +31,13 @@ services:
       - "traefik.http.routers.portal.entrypoints=web"
       - "traefik.http.routers.portal.priority=1"
       - "traefik.http.services.portal.loadbalancer.server.port=80"
+      - "traefik.http.routers.portal.middlewares=authentik@docker"
+
+      # Authentik ForwardAuth middleware
+      - "traefik.http.middlewares.authentik.forwardauth.address=http://auth-server-1:9000/outpost.goauthentik.io/auth/traefik"
+      - "traefik.http.middlewares.authentik.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.authentik.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid"
+
   task-manager-db:
     image: postgres:16-alpine
     container_name: task-manager-db
@@ -63,6 +70,7 @@ services:
       - "traefik.http.routers.task-manager-api.entrypoints=web"
       - "traefik.http.routers.task-manager-api.priority=120"
       - "traefik.http.services.task-manager-api.loadbalancer.server.port=3000"
+      - "traefik.http.routers.task-manager-api.middlewares=authentik@docker"
 
   task-manager-frontend:
     build:
@@ -78,56 +86,61 @@ services:
       - "traefik.http.routers.task-manager-frontend.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/tasks`)"
       - "traefik.http.routers.task-manager-frontend.entrypoints=web"
       - "traefik.http.routers.task-manager-frontend.priority=110"
-      - "traefik.http.routers.task-manager-frontend.middlewares=task-manager-strip"
+      - "traefik.http.routers.task-manager-frontend.middlewares=authentik@docker,task-manager-strip"
       - "traefik.http.middlewares.task-manager-strip.stripprefix.prefixes=/tasks"
       - "traefik.http.services.task-manager-frontend.loadbalancer.server.port=80"
-  uptime-kuma:
-    image: louislam/uptime-kuma:1
-    container_name: uptime-kuma
+
+  glance:
+    image: glanceapp/glance:latest
+    container_name: glance
     restart: unless-stopped
-    ports:  
-      - "127.0.0.1:3001:3001"
     volumes:
-      - uptime-kuma-data:/app/data
+      - ./apps/glance/config:/app/config:ro
     networks:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.uptime-kuma.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/monitoring`)"
-      - "traefik.http.routers.uptime-kuma.entrypoints=web"
-      - "traefik.http.routers.uptime-kuma.priority=115"
-      - "traefik.http.routers.uptime-kuma.middlewares=uptime-kuma-strip"
-      - "traefik.http.middlewares.uptime-kuma-strip.stripprefix.prefixes=/monitoring"
-      - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
-  homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
+      - "traefik.http.routers.glance.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/dashboard`)"
+      - "traefik.http.routers.glance.entrypoints=web"
+      - "traefik.http.routers.glance.priority=100"
+      - "traefik.http.routers.glance.middlewares=authentik@docker,glance-strip"
+      - "traefik.http.middlewares.glance-strip.stripprefix.prefixes=/dashboard"
+      - "traefik.http.services.glance.loadbalancer.server.port=8080"
+
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
     restart: unless-stopped
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: loeyb.tail3add92.ts.net,localhost:3000
-    ports:
-      - "127.0.0.1:3000:3000"
+      APP_URL: https://loeyb.tail3add92.ts.net/monitoring
     volumes:
-      - ./apps/homepage/config:/app/config
+      - beszel-data:/beszel_data
     networks:
       - proxy
     labels:
       - "traefik.enable=true"
+      - "traefik.http.routers.beszel.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.beszel.entrypoints=web"
+      - "traefik.http.routers.beszel.priority=115"
+      - "traefik.http.routers.beszel.middlewares=authentik@docker,beszel-strip"
+      - "traefik.http.middlewares.beszel-strip.stripprefix.prefixes=/monitoring"
+      - "traefik.http.services.beszel.loadbalancer.server.port=8090"
 
-      # Homepage main page
-      - "traefik.http.routers.homepage.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/dashboard`)"
-      - "traefik.http.routers.homepage.entrypoints=web"
-      - "traefik.http.routers.homepage.priority=100"
-      - "traefik.http.routers.homepage.middlewares=homepage-strip"
-      - "traefik.http.middlewares.homepage-strip.stripprefix.prefixes=/dashboard"
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      LISTEN: "45876"
+      KEY: "${BESZEL_AGENT_KEY}"
+      TOKEN: "${BESZEL_AGENT_TOKEN}"
+      HUB_URL: "https://loeyb.tail3add92.ts.net/monitoring"
+    networks:
+      - proxy
 
-      # Homepage assets and API
-      - "traefik.http.routers.homepage-assets.rule=Host(`loeyb.tail3add92.ts.net`) && (PathPrefix(`/api`) || PathPrefix(`/_next`))"
-      - "traefik.http.routers.homepage-assets.entrypoints=web"
-      - "traefik.http.routers.homepage-assets.priority=90"
-
-      - "traefik.http.services.homepage.loadbalancer.server.port=3000"
-  piwigo-db: 
+  piwigo-db:
     image: mariadb:11
     container_name: piwigo-db
     restart: unless-stopped
@@ -161,10 +174,9 @@ services:
       - "traefik.http.routers.piwigo.rule=Host(`loeyb.tail3add92.ts.net`) && PathPrefix(`/photos`)"
       - "traefik.http.routers.piwigo.entrypoints=web"
       - "traefik.http.routers.piwigo.priority=105"
-      - "traefik.http.routers.piwigo.middlewares=piwigo-strip"
+      - "traefik.http.routers.piwigo.middlewares=authentik@docker,piwigo-strip"
       - "traefik.http.middlewares.piwigo-strip.stripprefix.prefixes=/photos"
       - "traefik.http.services.piwigo.loadbalancer.server.port=80"
-
 
 networks:
   proxy:
@@ -177,3 +189,4 @@ volumes:
   piwigo-db-data:
   piwigo-config:
   piwigo-photos:
+  beszel-data:

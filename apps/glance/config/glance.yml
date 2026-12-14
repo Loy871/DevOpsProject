@@ -1,0 +1,25 @@
+
+server:
+  port: 8080
+  proxied: true
+  base-url: /dashboard
+
+pages:
+  - name: Home
+    columns:
+      - size: full
+        widgets:
+          - type: clock
+            hour-format: 24h
+          - type: monitor
+            title: My Services
+            cache: 1m
+            sites:
+              - title: Portal
+                url: https://loeyb.tail3add92.ts.net/
+              - title: Task Manager
+                url: https://loeyb.tail3add92.ts.net/tasks/
+              - title: Piwigo
+                url: https://loeyb.tail3add92.ts.net/photos/
+              - title: Beszel
+                url: https://loeyb.tail3add92.ts.net/monitoring/
