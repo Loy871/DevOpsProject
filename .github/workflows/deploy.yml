@@ -1,6 +1,7 @@
-
+```yaml
 name: Deploy Project
 
+# Start deployment after every push to main
 on:
   push:
     branches:
@@ -10,6 +11,7 @@ on:
 permissions:
   contents: read
 
+# Prevent multiple deployments at the same time
 concurrency:
   group: deploy-main
   cancel-in-progress: false
@@ -19,48 +21,36 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
 
     steps:
-      - name: Checkout latest code
+      # 1. Download the latest project files from GitHub
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Start the Docker containers
       - name: Deploy Docker services
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
 
-          # Original project location on the Windows host
+          # Location of the original project on this PC
           $projectRoot = Join-Path $env:USERPROFILE "Documents\AP\aaa sem 1\devops\PROJECT"
 
-          # Existing environment files (not stored in GitHub)
+          # Location of the environment files
           $rootEnv = Join-Path $projectRoot ".env"
           $authEnv = Join-Path $projectRoot "auth\.env"
 
+          # Check if the environment files exist
           if (!(Test-Path $rootEnv)) {
-            throw "Root .env file not found: $rootEnv"
+            throw "Root .env file not found."
           }
 
           if (!(Test-Path $authEnv)) {
-            throw "Authentik .env file not found: $authEnv"
+            throw "Authentik .env file not found."
           }
 
-          if (!(Test-Path "docker-compose.yml")) {
-            throw "docker-compose.yml not found in checkout."
-          }
+          # Deploy the main project
+          Write-Host "Deploying main project..."
 
-          # Check Docker connection
-          docker info
-          if ($LASTEXITCODE -ne 0) {
-            throw "Docker is not available."
-          }
-
-          # Deploy main project
-          Write-Host "Deploying main Docker Compose project..."
-
-          docker compose `
-            -p project `
-            --project-directory "$env:GITHUB_WORKSPACE" `
-            --env-file "$rootEnv" `
-            -f "$env:GITHUB_WORKSPACE\docker-compose.yml" `
-            up -d --build
+          docker compose -p project --env-file "$rootEnv" -f "$env:GITHUB_WORKSPACE\docker-compose.yml" up -d --build
 
           if ($LASTEXITCODE -ne 0) {
             throw "Main project deployment failed."
@@ -69,12 +59,7 @@ jobs:
           # Deploy Authentik
           Write-Host "Deploying Authentik..."
 
-          docker compose `
-            -p auth `
-            --project-directory "$env:GITHUB_WORKSPACE" `
-            --env-file "$authEnv" `
-            -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
-            up -d
+          docker compose -p auth --env-file "$authEnv" -f "$env:GITHUB_WORKSPACE\auth\compose.yml" up -d
 
           if ($LASTEXITCODE -ne 0) {
             throw "Authentik deployment failed."
@@ -82,8 +67,10 @@ jobs:
 
           Write-Host "Deployment completed successfully!"
 
+      # 3. Check the running containers
       - name: Check running containers
-        shell: pwsh
+        shell: powershell
         run: |
           docker compose -p project ps
           docker compose -p auth -f auth/compose.yml ps
+```
