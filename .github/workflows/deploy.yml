@@ -57,11 +57,11 @@ jobs:
 
           # Deploy Authentik
           Write-Host "Deploying Authentik..."
-          
+
           docker compose `
             -p auth `
-            --project-directory "$env:GITHUB_WORKSPACE" `
-            --env-file "$projectRoot\auth\.env" `
+            --project-directory "$projectRoot\auth" `
+            --env-file "$authEnv" `
             -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
             up -d
           
