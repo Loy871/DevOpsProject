@@ -57,13 +57,18 @@ jobs:
 
           # Deploy Authentik
           Write-Host "Deploying Authentik..."
-
-          docker compose -p auth --env-file "$authEnv" -f "$env:GITHUB_WORKSPACE\auth\compose.yml" up -d
-
+          
+          docker compose `
+            -p auth `
+            --project-directory "$env:GITHUB_WORKSPACE" `
+            --env-file "$authEnv" `
+            -f "$env:GITHUB_WORKSPACE\auth\compose.yml" `
+            up -d
+          
           if ($LASTEXITCODE -ne 0) {
             throw "Authentik deployment failed."
           }
-
+          
           Write-Host "Deployment completed successfully!"
 
       # 3. Check the running containers
