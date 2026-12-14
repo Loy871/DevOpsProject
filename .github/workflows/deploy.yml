@@ -1,4 +1,3 @@
-```yaml
 name: Deploy Project
 
 # Start deployment after every push to main
